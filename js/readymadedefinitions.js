@@ -1227,7 +1227,7 @@ AnimationTypes.push({
 	timeline: {
 		time: 3,
 		duration: 4,
-		color: "#b0aad4",
+		color: "#99999d",
     actorid: 1
 	},
 
@@ -1332,7 +1332,7 @@ AnimationTypes.push({
             ${scene}.Timeline.add(gsap.timeline({repeat:${repeat}, repeatDelay:${repeatdelay}}).${direction}(${target}, {${properties.join(" ")} repeat:${innerRepeat}}),${starttime});`;
 //"         \nScene1.Timeline.add(gsap.timeline({ repeat:1,        repeatDelay:1,})            .to(fdg,     {id: 1,ease:\"linear\",repeat:1, yoyo:true, duration:1, data:\"to\"}),0)"
         return {
-            event: "SceneStart",
+            event: "Update",
             comment: "Property Animation",
             conditions: [],
             actions: [
@@ -1344,7 +1344,7 @@ AnimationTypes.push({
             ],
             fireMode: "once",
             animation: {
-                type: "Filter",
+                type: "Properties",
                 args: [...args]
             }
         };
