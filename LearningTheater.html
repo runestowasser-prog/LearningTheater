@@ -3613,11 +3613,11 @@ function renderTriggerEditor(containerId) {
 
   return blob.includes(searchTerm);
 }
-
+ 
   const searchTerm = searchInput.value?.trim().toLowerCase() || "";
 	GeneratedTriggers.forEach((trigger, index) => {
+    if (trigger.animationId){return};
 	  if (!triggerMatchesSearch(trigger, searchTerm)) return;
-    if (!GeneratedTriggers.animationId) return;
     // 💡 NYT: Lav et details-tag til collapsing
     const details = document.createElement("details");
 	details.classList.add("trigger-item");
