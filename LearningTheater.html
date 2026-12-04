@@ -1702,6 +1702,126 @@ Triggers.push({
 `
 }
 
+function createShapePicker(value, onChange) {
+
+    const container = document.createElement("div");
+    container.style.position = "relative";
+    container.style.width = "100%";
+
+    const selected = document.createElement("button");
+    selected.type = "button";
+    selected.style.width = "100%";
+    selected.style.display = "flex";
+    selected.style.alignItems = "center";
+    selected.style.justifyContent = "space-between";
+    selected.style.padding = "7px";
+    selected.style.cursor = "pointer";
+
+    const selectedContent = document.createElement("span");
+    selectedContent.style.display = "flex";
+    selectedContent.style.alignItems = "center";
+    selectedContent.style.gap = "10px";
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "▼";
+
+    selected.appendChild(selectedContent);
+    selected.appendChild(arrow);
+
+    const grid = document.createElement("div");
+
+    grid.style.display = "none";
+    grid.style.gridTemplateColumns = "repeat(4, 1fr)";
+    grid.style.gap = "5px";
+    grid.style.padding = "8px";
+    grid.style.marginTop = "5px";
+    grid.style.background = "#333";
+    grid.style.borderRadius = "5px";
+
+    function createPreview(shapeName, size = 38) {
+
+        const preview = document.createElement("div");
+
+        preview.style.width = size + "px";
+        preview.style.height = size + "px";
+        preview.style.background = "#8b83d6";
+        preview.style.clipPath = Shapes[shapeName];
+        preview.style.webkitClipPath = Shapes[shapeName];
+
+        return preview;
+    }
+
+    function updateSelected(name) {
+
+        selectedContent.innerHTML = "";
+
+        if (name && Shapes[name]) {
+            selectedContent.appendChild(createPreview(name, 30));
+        }
+
+        const text = document.createElement("span");
+        text.textContent = name || "(none)";
+
+        selectedContent.appendChild(text);
+    }
+
+	 function selectShape(name) {
+		console.log("Shape valgt:", name);
+		updateSelected(name);
+		grid.style.display = "none";
+		onChange(name);
+	}
+
+    const none = document.createElement("button");
+    none.type = "button";
+    none.textContent = "(none)";
+    none.style.gridColumn = "1 / -1";
+    none.onclick = () => selectShape("");
+
+    grid.appendChild(none);
+
+    Object.keys(Shapes).forEach(name => {
+
+        const option = document.createElement("button");
+        option.type = "button";
+
+        option.style.display = "flex";
+        option.style.flexDirection = "column";
+        option.style.alignItems = "center";
+        option.style.justifyContent = "center";
+        option.style.gap = "5px";
+        option.style.padding = "7px 3px";
+        option.style.cursor = "pointer";
+
+        option.title = name;
+
+        option.appendChild(createPreview(name));
+
+        const label = document.createElement("span");
+        label.textContent = name;
+        label.style.fontSize = "11px";
+
+        option.appendChild(label);
+
+        option.onclick = () => selectShape(name);
+
+		grid.appendChild(option);
+    });
+
+    selected.onclick = () => {
+
+        grid.style.display =
+            grid.style.display === "none" ? "grid" : "none";
+    };
+
+    updateSelected(value);
+
+    container.appendChild(selected);
+    container.appendChild(grid);
+
+    return container;
+}
+
 function openPropertyEditor(item) {
 
       manipulatorCode = generateManipulatorCode(item);
@@ -1767,7 +1887,7 @@ editor.appendChild(gridWrapper);
 
   const parentOptions = [...AllScenes, ...AllActors].map(obj => obj.ID);
   const htmlTags = ["div", "video", "audio", "iframe", "canvas", "input", "textarea"];
-  const shapeOptions = ["Square", "Circle", "Triangle", "Star", "LeftArrow", "RightArrow", "Heart", "Lightning", "Home", "Play", "Pause", "Diamond", "Keyhole", "SpeechBubble"];
+  //const shapeOptions = ["Square", "Circle", "Triangle", "Star", "LeftArrow", "RightArrow", "Heart", "Lightning", "Home", "Play", "Pause", "Diamond", "Keyhole", "SpeechBubble"];
   const inputTypeOptions = ["text", "number", "range","checkbox","color","date","file","password","radio","time"];
   const imageModeOptions = ["Stretch","Repeat","Repeat X","Repeat Y","Cover","Contain"];
   
@@ -2042,20 +2162,21 @@ editor.appendChild(gridWrapper);
       });
 
      // Dropdown for Shape
-    } else if (prop === "Shape") {
-      input = document.createElement("select");
-      const noneOption = document.createElement("option");
-      noneOption.value = "";
-      noneOption.textContent = "(none)";
-      input.appendChild(noneOption);
+		} else if (prop === "Shape") {
 
-      shapeOptions.forEach(Shape => {
-        const option = document.createElement("option");
-        option.value = Shape;
-        option.textContent = Shape;
-        if (Shape === value) option.selected = true;
-        input.appendChild(option);
-      });
+			wrapper.appendChild(
+				createShapePicker(
+					value,
+					newValue => {
+						original[prop] = newValue;
+						item[prop] = newValue;
+						updateOriginalArray(item, { [prop]: newValue });
+					}
+				)
+			);
+
+			editor.appendChild(wrapper);
+			return;
 
        // Dropdown for ImageMode
     } else if (prop === "ImageMode") {
@@ -2963,6 +3084,19 @@ function renderArgsInputs(argsDef, argsValues, onChange) {
         input.type = "color";
         input.value = argsValues[index] || "#ffffff";
         break;
+		
+		case "shape": {
+
+			input = createShapePicker(
+				argsValues[index] || "",
+				value => {
+					argsValues[index] = value;
+					onChange([...argsValues]);
+				}
+			);
+
+			break;
+		}
 
       case "number":
         input = document.createElement("input");
