@@ -1330,7 +1330,6 @@ AnimationTypes.push({
 
         let code = `
             ${scene}.Timeline.add(gsap.timeline({repeat:${repeat}, repeatDelay:${repeatdelay}}).${direction}(${target}, {${properties.join(" ")} repeat:${innerRepeat}}),${starttime});`;
-//"         \nScene1.Timeline.add(gsap.timeline({ repeat:1,        repeatDelay:1,})            .to(fdg,     {id: 1,ease:\"linear\",repeat:1, yoyo:true, duration:1, data:\"to\"}),0)"
         return {
             event: "Update",
             comment: "Property Animation",
@@ -1494,6 +1493,72 @@ AnimationTypes.push({
             fireMode: "once",
             animation: {
                 type: "Filter",
+                args: [...args]
+            }
+        };
+    }
+});
+
+AnimationTypes.push({
+    id: "Shape",
+    name: "Shape Animation",
+	timeline: {
+		time: 3,
+		duration: 4,
+		color: "#b0aad4",
+    actorid: 1
+	},
+
+    args: [
+          { type: "scene", label: "Scene" },
+        { type: "actor", label: "Actor:" },
+        { type: "dropdown", label: "Direction", options: ["to", "from", "set"], defaultValue: "to" },
+        { type: "number", label: "Start Time", defaultValue:0},
+         { type: "number", label: "duration", defaultValue:1},
+        { type: "easing", label: "Easing", defaultValue: "power1.out" },
+        { type: "number", label: "Repeat", defaultValue:0},
+        { type: "boolean", label: "Yoyo", defaultValue:false},
+        { type: "number", label:"Repeat Delay", defaultValue:0},
+
+		{ type: "dropdown", label: "Shape", options: ["Square", "Circle", "Triangle", "Star", "LeftArrow", "RightArrow","Heart","Lightning", "Home", "Play", "Pause", "Diamond", "Keyhole", "SpeechBubble"], defaultValue: "to" },
+
+
+
+    ],
+
+    create: (args) => {
+
+           let scene = args[0];
+        let target = args[1];
+        let direction = args[2];
+        let starttime = args[3];
+        let duration = args[4];
+        let easing = args[5];
+        let repeat = args[6];
+        let yoyo = args[7];
+        let repeatdelay=args[8];
+
+        let shape = args[9];
+		let innerRepeat=0;
+        
+        if(yoyo===true){innerRepeat=1}
+
+        let code = `${scene}.Timeline.add(gsap.timeline({repeat:${repeat}, repeatDelay:${repeatdelay}}).${direction}("#${target}", {clipPath:Shapes.${shape}, repeat:${innerRepeat}, ease: "${easing}", yoyo: ${yoyo}, duration: ${duration},}),${starttime})`;
+
+        return {
+            event: "Update",
+            comment: "Shape Animation",
+            conditions: [],
+            actions: [
+                {
+                    fn: "",
+                    args: [],
+                    code: code
+                }
+            ],
+            fireMode: "once",
+            animation: {
+                type: "Shape",
                 args: [...args]
             }
         };
