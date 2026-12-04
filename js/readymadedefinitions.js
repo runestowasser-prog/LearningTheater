@@ -1520,7 +1520,7 @@ AnimationTypes.push({
         { type: "boolean", label: "Yoyo", defaultValue:false},
         { type: "number", label:"Repeat Delay", defaultValue:0},
 
-		{ type: "dropdown", label: "Shape", options: ["Square", "Circle", "Triangle", "Star", "LeftArrow", "RightArrow","Heart","Lightning", "Home", "Play", "Pause", "Diamond", "Keyhole", "SpeechBubble"], defaultValue: "to" },
+		{ type: "shape", label: "Shape" },
 
 
 
