@@ -12,7 +12,9 @@
 <script src="js/gsapSTRING.js"></script>
 <script src="js/engineSTRING.js"></script>
 <script src="js/SCORM_API_wrapperSTRING.js"></script>
+<script src="js/TimelineVisualizer.js"></script>
 
+<link rel="stylesheet" href="js/TimelineVisualizer.css">
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -108,7 +110,9 @@ function GetAnimationTimelineData(animation) {
     return {
         time,
         duration,
-        color: config.color || "#7b68ee"
+        color: config.color || "#7b68ee",
+		icon: config.icon || "",
+		actorid: args[config.actorid]
     };
 }
 
@@ -125,7 +129,8 @@ function getTimelineAnimations() {
             actor: animation.args[type.timeline.actorid],
             time: data.time,
             duration: data.duration,
-            color: data.color
+            color: data.color,
+			icon: data.icon
         };
     }).filter(Boolean);
 }
@@ -193,6 +198,29 @@ function setAnimationTimelineDuration(index, duration) {
     showPreview();
 }
 
+function UpdateTimelineVisualizer() {
+
+    const animations = AllAnimations
+    .map((animation, index) => {
+
+        const data = GetAnimationTimelineData(animation);
+
+        if (!data) return null;
+
+        return {
+            ...data,
+            index,
+            name: animation.name || animation.type,
+            actorName: data.actorid
+        };
+
+    })
+    .filter(Boolean);
+
+    TimelineVisualizer.setAnimations(animations);
+}
+
+
 var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length; i++){"+
 	
 "Actor(\"TimelineTween\"+i,\"div\");thisActor.Parent=\"TimelineBox\";"+
@@ -247,7 +275,7 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "    thisActor.Width=animation.duration*100;"+
 "    thisActor.Height=15;"+
 "    thisActor.FontSize=10;"+
-"thisActor.Text=\"\"+animation.actor+\";"+
+"thisActor.Text=\"\"+animation.icon+\" \"+animation.actor+\";"+
 "<div style='float:right;height:100%;width:12px;padding:0;cursor:ew-resize;' "+
 "onmousedown='event.stopPropagation();"+
 "\"+thisActor.ID+\".dragging=false;"+
@@ -904,6 +932,10 @@ function openAnimationEditor(animationIndex = null) {
 		animationArgs = args
 			? [...args]
 			: type.args.map(arg => arg.defaultValue ?? "");
+			
+			if (!args && type.timeline?.time !== undefined) {
+				animationArgs[type.timeline.time] = String(SceneTimePosition);
+			}
 
 		const inputs = renderArgsInputs(
 			type.args,
@@ -987,6 +1019,30 @@ function openAnimationEditor(animationIndex = null) {
 	});
 
 	editor.appendChild(closeButton);
+	
+	// Duplicate
+	if (animation.type) {
+		const duplicateButton = document.createElement("button");
+		duplicateButton.textContent = "Duplicate";
+
+		duplicateButton.addEventListener("click", () => {
+
+			const duplicate = {
+				id: createAnimationId(),
+				type: animation.type,
+				args: [...animation.args]
+			};
+
+			AllAnimations.push(duplicate);
+
+			// Open the duplicated animation
+			openAnimationEditor(AllAnimations.length - 1);
+
+			showTimelines();
+		});
+
+		editor.appendChild(duplicateButton);
+	}
 
     // Delete
     if (animation) {
@@ -4855,7 +4911,7 @@ const fonts=getProjectFontCSS(mode = "preview");
 "/*window.onerror = function(message, src, line, col, err) { console.warn('Preview fejl fanget:', err); return true; };*/\n" +
 "var Move=gsap;\n window.addEventListener('contextmenu', function(e) {  e.preventDefault();});"+
 exportTriggersToCode() +
-GeneralCode.getValue() +"\n \n\n"+SettingsGenerated+"\n window.TriggerFlags = {}; /*parent.GeneratedTriggers=Triggers;*/"+"\n\nfunction Build(){"+BuildCode.getValue()+GeneratingActor+ "\n requestAnimationFrame(() => {document.documentElement.scrollTop = parent.ScrollPosition;} ); \n function deepCloneWithoutRuntime(obj) { const cache = new WeakMap();function cloneRecursive(o) {if (o === null || typeof o !== 'object') return o;if (cache.has(o)) return cache.get(o);const result = Array.isArray(o) ? [] : {};cache.set(o, result);for (const key in o) {if ([\"Timeline\", \"_next\", \"_prev\", \"__runtimeOnly\"].includes(key)) continue;result[key] = cloneRecursive(o[key]);}return result;}return cloneRecursive(obj);} parent.AllActors = Actors.map(deepCloneWithoutRuntime); parent.AllScenes=Scenes;"+"  \n\n"+AllTweens.join("\n//Tween\n")+"\n parent.AllSceneTweens=GetScene().Timeline.getChildren();\n } function Update(){parent.SceneTimePosition=Math.round(GetScene().Timeline.time()*10)/10;"+UpdateCode.getValue()+"\n\n parent.TimeLength=GetScene().Timeline.totalDuration()*100;}\n\n function SceneStart(){  initialScene=true;if(initialScene==true){Scenes[CurrentScene].Opacity=0;"+document.getElementById("Scenes").value+".Opacity=100; CurrentScene=Scenes.indexOf("+document.getElementById("Scenes").value+"); initialScene=false;} "+document.getElementById("Scenes").value+"."+PlayOrPause+"GetScene().Timeline.seek(parent.SceneTimePosition); "+ScenestartCode.getValue()+"\n \n parent.AllSceneTweens=GetScene().Timeline.getChildren(true,true,false);\n/*parent.TimeLength=GetScene().Timeline.totalDuration()*100;*/  window.dispatchEvent(new Event(\"scene-ready\")); if(parent.playBtn.Opacity==0){GetScene().Timeline.play();}if(parent.playBtn.Opacity==100){GetScene().Timeline.pause();}parent.AllSceneTweens="+document.getElementById("Scenes").value+".Timeline.getChildren(true,true,false);\n parent.showTimelines(); "+manipulatorCode+manipulatorCodeTriggers+" } \n function Resize(){"+ResizeCode.getValue()+"\n"+/*exportTriggersToCode()+*/" parent.renderTriggerEditor(\"triggerEditor\");}</scri"+"pt>";
+GeneralCode.getValue() +"\n \n\n"+SettingsGenerated+"\n window.TriggerFlags = {}; /*parent.GeneratedTriggers=Triggers;*/"+"\n\nfunction Build(){"+BuildCode.getValue()+GeneratingActor+ "\n requestAnimationFrame(() => {document.documentElement.scrollTop = parent.ScrollPosition;} ); \n function deepCloneWithoutRuntime(obj) { const cache = new WeakMap();function cloneRecursive(o) {if (o === null || typeof o !== 'object') return o;if (cache.has(o)) return cache.get(o);const result = Array.isArray(o) ? [] : {};cache.set(o, result);for (const key in o) {if ([\"Timeline\", \"_next\", \"_prev\", \"__runtimeOnly\"].includes(key)) continue;result[key] = cloneRecursive(o[key]);}return result;}return cloneRecursive(obj);} parent.AllActors = Actors.map(deepCloneWithoutRuntime); parent.AllScenes=Scenes;"+"  \n\n"+AllTweens.join("\n//Tween\n")+"\n parent.AllSceneTweens=GetScene().Timeline.getChildren();\n } function Update(){if (GetScene().Timeline.time() > 0) {parent.SceneTimePosition =Math.round(GetScene().Timeline.time() * 10) / 10;}"+UpdateCode.getValue()+"\n\n parent.TimeLength=GetScene().Timeline.totalDuration()*100;}\n\n function SceneStart(){  initialScene=true;if(initialScene==true){Scenes[CurrentScene].Opacity=0;"+document.getElementById("Scenes").value+".Opacity=100; CurrentScene=Scenes.indexOf("+document.getElementById("Scenes").value+"); initialScene=false;} "+document.getElementById("Scenes").value+"."+PlayOrPause+"GetScene().Timeline.seek(parent.SceneTimePosition); "+ScenestartCode.getValue()+"\n \n parent.AllSceneTweens=GetScene().Timeline.getChildren(true,true,false);\n/*parent.TimeLength=GetScene().Timeline.totalDuration()*100;*/  window.dispatchEvent(new Event(\"scene-ready\")); if(parent.playBtn.Opacity==0){GetScene().Timeline.play();}if(parent.playBtn.Opacity==100){GetScene().Timeline.pause();}parent.AllSceneTweens="+document.getElementById("Scenes").value+".Timeline.getChildren(true,true,false);\n parent.showTimelines(); "+manipulatorCode+manipulatorCodeTriggers+" } \n function Resize(){"+ResizeCode.getValue()+"\n"+/*exportTriggersToCode()+*/" parent.renderTriggerEditor(\"triggerEditor\");}</scri"+"pt>";
   
 
   
@@ -7810,7 +7866,7 @@ thisActor.Opacity=0;
 
 Actor("NewTweenBtn","button");
 //thisActor.Parent="buildCode"
-thisActor.Text="Create Movement";
+thisActor.Text="New Position Animation";
 thisActor.Y=StageHeight-90
 thisActor.Height=30
 thisActor.X=200
@@ -7820,7 +7876,7 @@ thisActor.Click="TweenOptions.Opacity=100; elementId(\"startTime\").value=SceneT
 
 Actor("AnimationBtn","button");
 //thisActor.Parent="buildCode"
-thisActor.Text="Animations(experimental)";
+thisActor.Text="New Effect Animation";
 thisActor.Y=StageHeight-90
 thisActor.Height=30
 thisActor.X=0
@@ -8083,7 +8139,7 @@ callShowPreviewFromPreview=false;
 
 //timelineVisual new version
 
-Actor('TimelineVisual2','div');
+Actor('TimelineVisualizer2','div');
 ActorProps(thisActor, {
   Parent: "stage",
   Width: StageWidth-400,
@@ -8116,144 +8172,7 @@ overflow-x:auto`,
   Controls: false,
 });
 
-Actor('number','div');
-ActorProps(thisActor, {
-  Parent: "TimelineVisual2",
-  Width: 16,
-  Height: 32,
-  X: 0,
-  Y: 0,
-  Z: 0,
-  Angle: 0,
-  RotateX: 0,
-  RotateY: 0,
-  RotateZ: 0,
-  ShowOrigin: false,
-  TransformOriginX: 8,
-  TransformOriginY: 16,
-  Draggable: false,
-  ClickThrough: true,
-  Text: "0",
-  FontSize: 12,
-  Opacity: 100,
-  TranslateX: 0,
-  TranslateY: 0,
-  TranslateZ: -1,
-  Scale: 1,
-  SkewX: 0,
-  SkewY: 0,
-  Overflow: "visible",
-  Controls: false,
-  CustomProps: [
-    { name: "count", value: "1", type:"number" },
-    { name: "group", value: "numbers", type:"string" },
-  ],
-  count: 1,
-  group: "numbers",
-});
 
-Actor('tween','div');
-ActorProps(thisActor, {
-  Parent: "TimelineVisual2",
-  Width: 200,
-  Height: 15,
-  X: 48,
-  Y: 32,
-  Z: 0,
-  Angle: 0,
-  RotateX: 0,
-  RotateY: 0,
-  RotateZ: 0,
-  ShowOrigin: false,
-  TransformOriginX: 0,
-  TransformOriginY: 0,
-  Draggable: true,
-  ClickThrough: false,
-  Style: "cursor:pointer",
-  Color: "#d1d1d1",
-  Text: "TestActor</p>",
-  FontSize: 12,
-  Opacity: 100,
-  TranslateX: 0,
-  TranslateY: 0,
-  TranslateZ: 0,
-  Scale: 1,
-  SkewX: 0,
-  SkewY: 0,
-  Overflow: "visible",
-  Controls: false,
-  CustomProps: [
-    { name: "group", value: "tweens", type:"string" },
-    { name: "animationId", value: "0", type:"string" },
-  ],
-  group: "tweens",
-  animationId: "0",
-});
-
-Actor('tweenresize','div');
-ActorProps(thisActor, {
-  Parent: "tween",
-  Width: 15,
-  Height: 15,
-  X: 185,
-  Y: 0,
-  Z: 0,
-  Angle: 0,
-  RotateX: 0,
-  RotateY: 0,
-  RotateZ: 0,
-  ShowOrigin: false,
-  TransformOriginX: 100,
-  TransformOriginY: 100,
-  Draggable: true,
-  ClickThrough: false,
-  Text: ">",
-  FontSize: 16,
-  Opacity: 100,
-  TranslateX: 0,
-  TranslateY: 0,
-  TranslateZ: 0,
-  Scale: 1,
-  SkewX: 0,
-  SkewY: 0,
-  Overflow: "visible",
-  Controls: false,
-  CustomProps: [
-    { name: "group", value: "resizers", type:"string" },
-  ],
-  group: "resizers",
-});
-
-Actor('TimelineMarker','div');
-ActorProps(thisActor, {
-  Parent: "TimelineVisual2",
-  Width: 10,
-  Height: 200,
-  X: 0,
-  Y: 0,
-  Z: 0,
-  Angle: 0,
-  RotateX: 0,
-  RotateY: 0,
-  RotateZ: 0,
-  ShowOrigin: false,
-  TransformOriginX: 48,
-  TransformOriginY: 96,
-  Draggable: false,
-  ClickThrough: false,
-  Color: "#000000",
-  Text: "",
-  FontSize: 16,
-  Opacity: 50,
-  TranslateX: 0,
-  TranslateY: 0,
-  TranslateZ: 0,
-  Scale: 1,
-  SkewX: 0,
-  SkewY: 0,
-  Overflow: "visible",
-  Controls: false,
-});
 
 }
 
@@ -8294,9 +8213,9 @@ NewTweenBtn.Y=StageHeight-30;
 AnimationBtn.Y=StageHeight-30;
 //thisActor.Width=StageWidth-400;
 TimelineVisual.Y=StageHeight-TimelineVisual.Height-50;
-TimelineVisual2.Y=StageHeight-TimelineVisual2.Height-50;
+TimelineVisualizer2.Y=StageHeight-TimelineVisualizer2.Height-50;
 TimelineVisual.Width=StageWidth-400;
-TimelineVisual2.Width=StageWidth-400;
+TimelineVisualizer2.Width=StageWidth-400;
 ActorOptions.Height=StageHeight-60;
 TweenOptions.Height=StageHeight;
 
@@ -8350,49 +8269,17 @@ PreviewWindow.Width=StageWidth-resizer.X
 elementId("myRange").max=(TimeLength);
 SetText(Duration,""+SceneTimePosition);
 elementId("myRange").value=SceneTimePosition*100;
+
+TimelineVisualizer.updatePlayhead(SceneTimePosition);
+TimelineVisualizer.setAnimationClickHandler(index => {
+    openAnimationEditor(index);
+});
 }
 
 function SceneStart(){
 
 //tryRestoreAutosave();
-//Triggers for new timelineVisual
 
-Triggers.push({ 
-      event: "Update", 
-      target: null, 
-	  key: "",
-      comment: "the resize function", 
-      conditions: [{"fn":"GatherEnsemble","args":["resizers","group","resizers"],"code":"GatherEnsemble(\"resizers\", \"group\", \"resizers\")"},{"fn":"MouseDown","args":["{\"type\":\"ensemble\",\"value\":\"resizers\"}"],"code":"resizers = resizers.filter(a => a.MouseIsDown==true)"},{"fn":"EnsembleNotEmpty","args":["resizers"],"code":"resizers.length>0"}], 
-      actions: [{"fn":"","args":[],"code":"resizers.forEach(a => GetParent(a).dragging = false)"},{"fn":"","args":[],"code":"resizers.forEach(a => GetParent(a).Width = a.X+15)"},{"fn":"SetProperty","args":["{\"type\":\"ensemble\",\"value\":\"resizers\"}","Y","=","0"],"code":"resizers.forEach(a => a[\"Y\"] = 0)"}],
-      fireMode: "whiletrue"
-    });
-Triggers.push({ 
-      event: "Update", 
-      target: null, 
-	  key: "",
-      comment: "lock resize", 
-      conditions: [{"fn":"GatherEnsemble","args":["resizers","group","resizers"],"code":"GatherEnsemble(\"resizers\", \"group\", \"resizers\")"}], 
-      actions: [{"fn":"SetProperty","args":["{\"type\":\"ensemble\",\"value\":\"resizers\"}","Y","=","0"],"code":"resizers.forEach(a => a[\"Y\"] = 0)"}],
-      fireMode: "whiletrue"
-    });
-Triggers.push({ 
-      event: "Update", 
-      target: null, 
-	  key: "",
-      comment: "drag around", 
-      conditions: [{"fn":"GatherEnsemble","args":["tweens","group","tweens"],"code":"GatherEnsemble(\"tweens\", \"group\", \"tweens\")"},{"fn":"MouseDown","args":["{\"type\":\"ensemble\",\"value\":\"tweens\"}"],"code":"tweens = tweens.filter(a => a.MouseIsDown==true)"},{"fn":"EnsembleNotEmpty","args":["tweens"],"code":"tweens.length>0"},{"fn":"GatherEnsemble","args":["resizers","group","resizers"],"code":"GatherEnsemble(\"resizers\", \"group\", \"resizers\")"}], 
-      actions: [{"fn":"SetProperty","args":["{\"type\":\"ensemble\",\"value\":\"tweens\"}","X","=","Math.round(a.X/10)*10"],"code":"tweens.forEach(a => a[\"X\"] = Math.round(a.X/10)*10)"},{"fn":"SetProperty","args":["{\"type\":\"ensemble\",\"value\":\"tweens\"}","Y","=","Math.round(a.Y/15)*15"],"code":"tweens.forEach(a => a[\"Y\"] = Math.round(a.Y/15)*15)"}],
-      fireMode: "whiletrue"
-    });
-Triggers.push({ 
-      event: "Update", 
-      target: null, 
-	  key: "",
-      comment: "create numbers", 
-      conditions: [], 
-      actions: [{"fn":"Duplicate","args":["{\"type\":\"actor\",\"value\":\"number\"}","1000","X: \"+100\", count:\"+1\", Text:\"+duplicateCount\""],"code":"DuplicateActor(\"number\",1000,{X: \"+100\", count:\"+1\", Text:\"+duplicateCount\"})"}],
-      fireMode: "once"
-    });
 
 const previewWindow = document.getElementById("PreviewWindow").contentWindow;
 
@@ -8419,7 +8306,6 @@ function getEnsembleList() {
 
 
 //tryRestoreAutosave();
-
 
 
 
@@ -8671,6 +8557,11 @@ const dropzone = document.getElementById("libraryDropzone");
 
 setTimeout(function(){ showPreview(); }, 1000);
 showPreview();
+
+TimelineVisualizer.init();
+TimelineVisualizer.drawRuler(10);
+UpdateTimelineVisualizer();
+
 } 
 //showPreview();
 //updateActorList();
