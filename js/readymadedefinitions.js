@@ -1034,7 +1034,8 @@ AnimationTypes.push({
 		time: 11,
 		duration: 10,
 		color: "#b88b8b",
-		actorid: 1
+		actorid: 1,
+		icon: "Aa"
 	},
 
     args: [
@@ -1122,7 +1123,8 @@ AnimationTypes.push({
 		time: 3,
 		duration: 4,
 		color: "#b0aad4",
-    actorid: 1
+    actorid: 1,
+	icon:"◐"
 	},
 
     args: [
@@ -1228,7 +1230,8 @@ AnimationTypes.push({
 		time: 3,
 		duration: 4,
 		color: "#99999d",
-    actorid: 1
+    actorid: 1,
+	icon:"↔"
 	},
 
     args: [
@@ -1359,7 +1362,8 @@ AnimationTypes.push({
         time: 5,
         duration: 4,
         color: "#b0aad4",
-        actorid: 1
+        actorid: 1,
+		icon:"♫"
     },
 
     args: [
@@ -1432,7 +1436,8 @@ AnimationTypes.push({
 		time: 6,
 		duration: 5,
 		color: "#b0aad4",
-    actorid: 1
+    actorid: 1,
+	icon:"◖)))"
 	},
 
     args: [
@@ -1505,8 +1510,9 @@ AnimationTypes.push({
 	timeline: {
 		time: 3,
 		duration: 4,
-		color: "#b0aad4",
-    actorid: 1
+		color: "#cfd4aa",
+    actorid: 1,
+	icon:"◇"
 	},
 
     args: [
