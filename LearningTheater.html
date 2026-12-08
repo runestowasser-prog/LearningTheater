@@ -59,6 +59,7 @@ var AllSceneTweens=null;
 var AllActors=new Array;
 var AllScenes=[{ID:"Scene1"}];
 var BuildString="";
+var TimelineZoomFactor=100;
 
 var AllGeneratedTweens=new Array;
 var AllTweens=new Array(" ");
@@ -228,7 +229,7 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "thisActor.Resizing=false;"+
 "thisActor.Style='filter:drop-shadow(0.1em 0.1em 0.1em); cursor:grab; font-family:arial';"+
 "thisActor.Draggable=true;"+
-"thisActor.MouseUp=\" let ax=\"+thisActor.ID+\".X; ax=Math.round(ax/10)*10; \"+thisActor.ID+\".X=ax; parent.elementId('startTime').value=ax/100; parent.elementId('startTime').dispatchEvent(new Event('input')); startX=ax;\";"+
+"thisActor.MouseUp=\" let ax=\"+thisActor.ID+\".X; ax=Math.round(ax/10)*10; \"+thisActor.ID+\".X=ax; parent.elementId('startTime').value=ax/parent.TimelineZoomFactor; parent.elementId('startTime').dispatchEvent(new Event('input')); startX=ax;\";"+
 "thisActor.MouseDown=\"parent.TweenOptions.Opacity=100; parent.CurrentlyEditingTween=parent.AllSceneTweens[\"+i+\"].vars.id; parent.manipulatorCode = parent.generateManipulatorTweenCode(parent.ActorTween.value); parent.manipulatorCodeTriggers = parent.generateManipulatorCodeTweenTriggers(parent.ActorTween.value);"+
 "parent.SceneId.value=parent.elementId(\'PreviewWindow\').contentWindow.GetScene().ID; "+
 "parent.ActorTween.value=parent.AllSceneTweens[\"+i+\"]._targets[0].ID;"+
@@ -256,12 +257,12 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "if(parent.AllSceneTweens[\"+i+\"].vars.TranslateX!=undefined){parent.TranslateXInput2.value=parent.AllSceneTweens[\"+i+\"].vars.TranslateX;  parent.TranslateXInput2.disabled=false;parent.TranslateXOnT.checked=true;}else{parent.TranslateXInput2.disabled=true;parent.TranslateXOnT.checked=false;}"+
 "if(parent.AllSceneTweens[\"+i+\"].vars.TranslateY!=undefined){parent.TranslateYInput2.value=parent.AllSceneTweens[\"+i+\"].vars.TranslateY;  parent.TranslateYInput2.disabled=false;parent.TranslateYOnT.checked=true;}else{parent.TranslateYInput2.disabled=true;parent.TranslateYOnT.checked=false;}"+
 "if(parent.AllSceneTweens[\"+i+\"].vars.TranslateZ!=undefined){parent.TranslateZInput2.value=parent.AllSceneTweens[\"+i+\"].vars.TranslateZ;  parent.TranslateZInput2.disabled=false;parent.TranslateZOnT.checked=true;}else{parent.TranslateZInput2.disabled=true;parent.TranslateZOnT.checked=false;} \";"+
-"thisActor.Y=30;thisActor.Height=15;thisActor.Width=(AllTweens[i].parent.duration()*100)+0;thisActor.X=AllTweens[i].parent.startTime()*100;thisActor.FontSize=10;"+
+"thisActor.Y=30;thisActor.Height=15;thisActor.Width=(AllTweens[i].parent.duration()*parent.TimelineZoomFactor)+0;thisActor.X=AllTweens[i].parent.startTime()*parent.TimelineZoomFactor;thisActor.FontSize=10;"+
 "if(parent.AllSceneTweens[i].vars.data==\"from\" || parent.AllSceneTweens[i].vars.data==\"to\"){"+
-"thisActor.Text=\"\"+parent.AllSceneTweens[i]._targets[0].ID+\"<button style='background-color: darkgray; border:none; float:right;height:100%;' onmousedown='\"+thisActor.ID+\".dragging=false;\"+thisActor.ID+\".Resizing=true;startX=\"+thisActor.ID+\".X;timer=setInterval(function(){if(\"+thisActor.ID+\".Resizing==true){ \"+thisActor.ID+\".X=startX; let w=(MouseX+10)-\"+thisActor.ID+\".X+elementId(`TimelineBox`).scrollLeft; \"+thisActor.ID+\".Width=Math.round(w/10)*10; }}); \"+thisActor.ID+\".Draggable=false;' onmouseup='\"+thisActor.ID+\".Draggable=true; clearInterval(timer); \"+thisActor.ID+\".Resizing=false; parent.elementId(`duration`).value=\"+thisActor.ID+\".Width/100; \"+thisActor.ID+\".X=startX; startX=\"+thisActor.ID+\".X; parent.elementId(`duration`).dispatchEvent(new Event(`input`)); '>></button>\";}"+
+"thisActor.Text=\"\"+parent.AllSceneTweens[i]._targets[0].ID+\"<button style='background-color: darkgray; border:none; float:right;height:100%;' onmousedown='\"+thisActor.ID+\".dragging=false;\"+thisActor.ID+\".Resizing=true;startX=\"+thisActor.ID+\".X;timer=setInterval(function(){if(\"+thisActor.ID+\".Resizing==true){ \"+thisActor.ID+\".X=startX; let w=(MouseX+10)-\"+thisActor.ID+\".X+elementId(`TimelineBox`).scrollLeft; \"+thisActor.ID+\".Width=Math.round(w/10)*10; }}); \"+thisActor.ID+\".Draggable=false;' onmouseup='\"+thisActor.ID+\".Draggable=true; clearInterval(timer); \"+thisActor.ID+\".Resizing=false; parent.elementId(`duration`).value=\"+thisActor.ID+\".Width/parent.TimelineZoomFactor; \"+thisActor.ID+\".X=startX; startX=\"+thisActor.ID+\".X; parent.elementId(`duration`).dispatchEvent(new Event(`input`)); '>></button>\";}"+
 "if(parent.AllSceneTweens[i].vars.data==\"set\"){thisActor.Text=\"\"+parent.AllSceneTweens[i]._targets[0].ID+\"\"}"+
 "AllTweensWidth.push(thisActor.Width); AllTweensX.push(thisActor.X); if(thisActor.X<(AllTweensWidth[i-1]+1)+AllTweensX[i-1]){/*thisActor.Y=AllTweensY[i-1]+15;*/}  PlaceTimelineActor(thisActor); AllBlocks.push(thisActor); AllTweensY.push(thisActor.Y);"+
-"Actor('TweenGhost'+i,'div');thisActor.Parent=\"TimelineBox\";thisActor.Color='#555555';thisActor.Opacity=100;thisActor.Y=AllTweensY[i]; thisActor.Height=13;thisActor.Z=-1;thisActor.X=AllTweensX[i];let d=AllTweens[i].parent.duration()*100;let r=AllTweens[i].parent._repeat;let rd=AllTweens[i].parent._rDelay*100;thisActor.Width=d+(r*(d+rd));"+
+"Actor('TweenGhost'+i,'div');thisActor.Parent=\"TimelineBox\";thisActor.Color='#555555';thisActor.Opacity=100;thisActor.Y=AllTweensY[i]; thisActor.Height=13;thisActor.Z=-1;thisActor.X=AllTweensX[i];let d=AllTweens[i].parent.duration()*parent.TimelineZoomFactor;let r=AllTweens[i].parent._repeat;let rd=AllTweens[i].parent._rDelay*100;thisActor.Width=d+(r*(d+rd));"+
 "thisActor.Text = (function(){    let html = \"\";    let offset = d+rd;    for(let k = 1; k <= r; k++){        html += \"<div style='position:absolute; top:0; left:\" + offset + \"px; height:100%; width:\" + d + \"px; background:rgba(255,255,255,0.8); border-left:1px solid #aaa;'></div>\";        offset += d + rd;    }    return html;})(); AllBlocks.push(thisActor);"
 +"}"+
 "const animations = parent.getTimelineAnimations();"+
@@ -270,9 +271,9 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "    Actor('NewAnimationTween'+i,'div');"+
 "    thisActor.Parent='TimelineBox';"+
 "    thisActor.Color=animation.color;"+
-"    thisActor.X=animation.time*100;"+
+"    thisActor.X=animation.time*parent.TimelineZoomFactor;"+
 "    thisActor.Y=30;"+
-"    thisActor.Width=animation.duration*100;"+
+"    thisActor.Width=animation.duration*parent.TimelineZoomFactor;"+
 "    thisActor.Height=15;"+
 "    thisActor.FontSize=10;"+
 "thisActor.Text=\"\"+animation.icon+\" \"+animation.actor+\";"+
@@ -292,7 +293,7 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "clearInterval(timer);"+
 "\"+thisActor.ID+\".Resizing=false;"+
 "\"+thisActor.ID+\".X=startX;"+
-"parent.setAnimationTimelineDuration(\"+animation.index+\", \"+thisActor.ID+\".Width / 100);  parent.openAnimationEditor(\"+animation.index+\");"+
+"parent.setAnimationTimelineDuration(\"+animation.index+\", \"+thisActor.ID+\".Width / parent.TimelineZoomFactor);  parent.openAnimationEditor(\"+animation.index+\");"+
 "'>⋮</div>\";"+
 "    thisActor.Style='filter:drop-shadow(0.1em 0.1em 0.1em); cursor:pointer; font-family:arial';"+
 "    thisActor.MouseDown='parent.openAnimationEditor('+animation.index+');';"+
@@ -300,7 +301,7 @@ var GenerateTweenCode="function GenerateTween(){for (i = 0; i < AllTweens.length
 "    thisActor.MouseUp=\""+
 "        let x=Math.round(\"+thisActor.ID+\".X/10)*10;"+
 "        \"+thisActor.ID+\".X=x;"+
-"        parent.setAnimationTimelineTime(\"+animation.index+\",x/100); parent.openAnimationEditor(\"+animation.index+\");"+
+"        parent.setAnimationTimelineTime(\"+animation.index+\",x/parent.TimelineZoomFactor); parent.openAnimationEditor(\"+animation.index+\");"+
 "    \"; PlaceTimelineActor(thisActor); AllBlocks.push(thisActor)"+
 "}"+
 "}";
@@ -322,7 +323,7 @@ function showTimelines(){
 "            actor.Y = Math.max(actor.Y, other.Y + 15);"+
 "        }"+
 "    }"+
-"}"+"var startX; var timer; var MovingAnimationActor = null;var MovingAnimationIndex = -1;var AnimationMoveOffset = 0;          function AudioSelect(){SetSource(\"RefSound\",elementId(\"selSound\").value);}var AllTweensWidth=new Array; var AllTweensX=new Array; var AllTweensY=new Array; var AllTweens=parent.AllSceneTweens; var MarkerDragging=false;\nvar TweenNumber=0;function SeekTween(){parent.elementId(\"PreviewWindow\").contentWindow.GetScene().Timeline.seek(TimelineMarker.X/100);parent.SetCurrentTime(\"RefSound\", TimelineMarker.X/100);}\nfunction GenerateTween(){   \nActor(\"TimelineTween\"+TweenNumber,\"div\");\n   thisActor.Parent=\"TimelineBox\";\n   thisActor.Y=30;\n    thisActor.Height=1000;\n    thisActor.Width=100;\n     thisActor.X=TimelineMarker.X;\n    thisActor.Text=\"\";\n    thisActor.MouseDown=\"'+thisActor+'.X=MouseX;\";\n    thisActor.MouseUp=\"TimelineTween\"+TweenNumber+\".X=Math.round(TimelineTween\"+TweenNumber+\".X*10)/10\";\n       thisActor.Draggable=true;\n       GenerateElement(thisActor);\n       TweenNumber++;\n}\n            function Build(){\nSCORMTracking=false;\nStageWidth=window.innerWidth, StageHeight=window.innerHeight;\nScaling=\"None\";\nOverflow=\"hidden\";\nActor(\"TimelineBox\",\"div\");\nthisActor.Color=\"#bbbbbb\";\nthisActor.X=0;\nthisActor.Y=0;\nthisActor.Width=StageWidth;\nthisActor.Height=window.innerHeight-thisActor.Y;\n thisActor.Overflow=\"auto\"; thisActor.Style=\"overflow:auto\";\nvar CountRulerSeconds=0;\nfunction GenerateRuler(){\nActor(\"TimelineRuler\"+CountRulerSeconds,\"div\");\nthisActor.TranslateZ=-1;\nthisActor.Parent=\"TimelineBox\";\nthisActor.Height=30;\nthisActor.Width=100;\nthisActor.X=(CountRulerSeconds*100);\nthisActor.Text=\"\"+CountRulerSeconds;\nthisActor.MouseUp=\"TimelineMarker.X=Math.round(((MouseX-5)+elementId('TimelineBox').scrollLeft)/10)*10;\";\nif(CountRulerSeconds<500){\nCountRulerSeconds++;\nGenerateRuler();\n}}\n\nGenerateRuler();\nActor(\"TimelineMarker\",\"div\");thisActor.Z=1;\nthisActor.Color=\"black\";\nthisActor.Parent=\"TimelineBox\";\nthisActor.X=parent.SceneTimePosition*100;\nthisActor.Height=1000;\nthisActor.Width=10;\nthisActor.Opacity=50;\nthisActor.MouseDown=\"MarkerDragging=false;\";\nthisActor.MouseUp=\"MarkerDragging=false;\";\n"+GenerateTweenCode+"GenerateTween();}\n Scene(\"Scene1\"); Scene1.Opacity=100;\n function Update(){if (MovingAnimationActor) {    MovingAnimationActor.X =        MouseX + elementId(\"TimelineBox\").scrollLeft        - AnimationMoveOffset;} elementId('TimelineBox').scrollLeft=TimelineMarker.X-(StageWidth/2); parent.TimeCurrent=TimelineMarker.X;\nif(MarkerDragging==true && TimelineMarker.X>-1){\nTimelineMarker.X=Math.round(((MouseX-5)+elementId(\"TimelineBox\").scrollLeft)/10)*10;\n\nSeekTween();}\nif(TimelineMarker.X<0){\nTimelineMarker.X=0;\nMarkerDragging==true;\n}\nif(MarkerDragging!=true){TimelineMarker.X=parent.SceneTimePosition*100; }\n   TimelineMarker.Y=elementId('TimelineBox').scrollTop;\nStageWidth=window.innerWidth;TimelineBox.Width=StageWidth\n}\nfunction SceneStart(){TimelineMarker.X=parent.SceneTimePosition*100; elementId('TimelineBox').scrollLeft=TimelineMarker.X-(StageWidth/2); Scene1.Opacity=100;\n } \nfunction Resize(){StageWidth=window.innerWidth;TimelineBox.Width=StageWidth\n}</sc"+"ript>";
+"}"+"var startX; var timer; var MovingAnimationActor = null;var MovingAnimationIndex = -1;var AnimationMoveOffset = 0;          function AudioSelect(){SetSource(\"RefSound\",elementId(\"selSound\").value);}var AllTweensWidth=new Array; var AllTweensX=new Array; var AllTweensY=new Array; var AllTweens=parent.AllSceneTweens; var MarkerDragging=false;\nvar TweenNumber=0;function SeekTween(){parent.elementId(\"PreviewWindow\").contentWindow.GetScene().Timeline.seek(TimelineMarker.X/100);parent.SetCurrentTime(\"RefSound\", TimelineMarker.X/100);}\nfunction GenerateTween(){   \nActor(\"TimelineTween\"+TweenNumber,\"div\");\n   thisActor.Parent=\"TimelineBox\";\n   thisActor.Y=30;\n    thisActor.Height=1000;\n    thisActor.Width=100;\n     thisActor.X=TimelineMarker.X;\n    thisActor.Text=\"\";\n    thisActor.MouseDown=\"'+thisActor+'.X=MouseX;\";\n    thisActor.MouseUp=\"TimelineTween\"+TweenNumber+\".X=Math.round(TimelineTween\"+TweenNumber+\".X*10)/10\";\n       thisActor.Draggable=true;\n       GenerateElement(thisActor);\n       TweenNumber++;\n}\n            function Build(){\nSCORMTracking=false;\nStageWidth=window.innerWidth, StageHeight=window.innerHeight;\nScaling=\"None\";\nOverflow=\"hidden\";\nActor(\"TimelineBox\",\"div\");\nthisActor.Color=\"#bbbbbb\";\nthisActor.X=0;\nthisActor.Y=0;\nthisActor.Width=StageWidth;\nthisActor.Height=window.innerHeight-thisActor.Y;\n thisActor.Overflow=\"auto\"; thisActor.Style=\"overflow-x:hidden !important\";\nvar CountRulerSeconds=0;\nfunction GenerateRuler(){\nActor(\"TimelineRuler\"+CountRulerSeconds,\"div\");\nthisActor.TranslateZ=-1;\nthisActor.Parent=\"TimelineBox\";\nthisActor.Height=30;\nthisActor.Width=100;\nthisActor.X=(CountRulerSeconds*parent.TimelineZoomFactor); \nthisActor.Text=\"|\"+CountRulerSeconds;\nthisActor.MouseUp=\"TimelineMarker.X=Math.round(((MouseX-5)+elementId('TimelineBox').scrollLeft)/10)*10;\";\nif(CountRulerSeconds<500){\nCountRulerSeconds++;\nGenerateRuler();\n}}\n\nGenerateRuler();\nActor(\"TimelineMarker\",\"div\");thisActor.Z=1;\nthisActor.Color=\"black\";\nthisActor.Parent=\"TimelineBox\";\nthisActor.X=parent.SceneTimePosition*parent.TimelineZoomFactor;\nthisActor.Height=1000;\nthisActor.Width=10;\nthisActor.Opacity=50;\nthisActor.MouseDown=\"MarkerDragging=false;\";\nthisActor.MouseUp=\"MarkerDragging=false;\";\n"+GenerateTweenCode+"GenerateTween();}\n Scene(\"Scene1\"); Scene1.Opacity=100;\n function Update(){if (MovingAnimationActor) {    MovingAnimationActor.X =        MouseX + elementId(\"TimelineBox\").scrollLeft        - AnimationMoveOffset;} elementId('TimelineBox').scrollLeft=TimelineMarker.X-(StageWidth/2); parent.TimeCurrent=TimelineMarker.X;\nif(MarkerDragging==true && TimelineMarker.X>-1){\nTimelineMarker.X=Math.round(((MouseX-5)+elementId(\"TimelineBox\").scrollLeft)/10)*10;\n\nSeekTween();}\nif(TimelineMarker.X<0){\nTimelineMarker.X=0;\nMarkerDragging==true;\n}\nif(MarkerDragging!=true){TimelineMarker.X=parent.SceneTimePosition*parent.TimelineZoomFactor; }\n   TimelineMarker.Y=elementId('TimelineBox').scrollTop;\nStageWidth=window.innerWidth;TimelineBox.Width=StageWidth\n}\nfunction SceneStart(){TimelineMarker.X=parent.SceneTimePosition*parent.TimelineZoomFactor; elementId('TimelineBox').scrollLeft=TimelineMarker.X-(StageWidth/2); Scene1.Opacity=100;\n } \nfunction Resize(){StageWidth=window.innerWidth;TimelineBox.Width=StageWidth\n}</sc"+"ript>";
 	
 	frame=elementId("TimelineVisual").contentWindow.document;
 	frame.open();
@@ -332,7 +333,7 @@ function showTimelines(){
 	frame.close();
   elementId("myRange").max=(TimeLength);
   TimeReady=true;
-  //elementId("myRange").value=SceneTimePosition*100;
+  //elementId("myRange").value=SceneTimePosition*TimelineZoomFactor;
 }
 
 function updateActorList() {
@@ -8021,6 +8022,8 @@ thisActor.Text=''+TweenOptions.Line1+'<br>'+TweenOptions.Line5+TweenOptions.Line
 Actor("SeekBar","DIV");SeekBar.Opacity=50;SeekBar.Y=StageHeight-50;SeekBar.X=500;SeekBar.Width=StageWidth-500;
 SeekBar.Text='<input type=\"range\" min=\"0\" max=\"'+TimeLength+'\" value=\"0\" class=\"slider\" id=\"myRange\" style=\"width:100%\" oninput=\"Seek()">';
 Actor("Duration","p");Duration.Parent="SeekBar";Duration.Y=0;Duration.Text="0";Duration.FontSize=25;Actor("pauseBtn","button");pauseBtn.Text="⏸";pauseBtn.FontSize=30;pauseBtn.X=-100;pauseBtn.Height=50;pauseBtn.Width=100;pauseBtn.MouseUp="elementId(\"PreviewWindow\").contentWindow.GetScene().Timeline.pause();pauseBtn.Opacity=0; playBtn.Opacity=100; Pause(RefSound);";pauseBtn.Parent="SeekBar";Actor("playBtn","button");playBtn.Text="⏵︎";playBtn.FontSize=30;playBtn.X=-100;playBtn.Height=50;playBtn.Width=100;playBtn.Opacity=0;playBtn.MouseUp="elementId(\"PreviewWindow\").contentWindow.GetScene().Timeline.play();pauseBtn.Opacity=100; playBtn.Opacity=0;Play(RefSound);";playBtn.Parent="SeekBar";
+Actor("ZoomLevelDown","button"); thisActor.Parent="SeekBar"; thisActor.X=75; thisActor.Y=25; thisActor.Height=25; thisActor.Width=25; thisActor.Text="-"; thisActor.Click="if(TimelineZoomFactor>10){TimelineZoomFactor-=10; showTimelines();}";
+Actor("ZoomLevelUp","button"); thisActor.Parent="SeekBar"; thisActor.X=100; thisActor.Y=25; thisActor.Height=25; thisActor.Width=25; thisActor.Text="+"; thisActor.Click="if(TimelineZoomFactor<500){TimelineZoomFactor+=10; showTimelines();}";
 
 
 Actor("TimelineVisual","iframe");
