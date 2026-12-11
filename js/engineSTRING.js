@@ -342,6 +342,11 @@ function NewElement(ID,Type,Opacity,X,Y,Width,Height,Angle,SkewX,SkewY,Text,Font
   S.GlobalX=0;
   S.GlobalY=0;
   S.GlobalAngle=0;
+  S.ImageMode="Stretch";
+  S.OutlineWidth=0;
+  S.OutlineColor=undefined;
+  S.OutlineStyle=undefined;
+  S.Corners=undefined;
     return S;
 	
 }
@@ -446,11 +451,11 @@ function GetScene(){
 
 var thisActor=undefined;
 
-function Actor(e,Type,Opacity,X,Y,Width,Height,Angle,SkewX,SkewY,Text,Fontsize,Source,Click,Shape,Color, Parent,Draggable,DropFunction, Z, Overflow,RotateX, RotateY, RotateZ, TranslateX,TranslateY,TranslateZ,MouseDown,MouseUp,BackgroundImage,TextColor,Style,Loaded, Class,Scale,TransformOriginX,TransformOriginY,ShowOrigin,InputType, Mask,MouseX,MouseY){
+function Actor(e,Type,Opacity,X,Y,Width,Height,Angle,SkewX,SkewY,Text,Fontsize,Source,Click,Shape,Color, Parent,Draggable,DropFunction, Z, Overflow,RotateX, RotateY, RotateZ, TranslateX,TranslateY,TranslateZ,MouseDown,MouseUp,BackgroundImage,TextColor,Style,Loaded, Class,Scale,TransformOriginX,TransformOriginY,ShowOrigin,InputType, Mask,MouseX,MouseY,OutlineWidth,OutlineColor,OutlineStyle,Corners){
 	var hash = e;
 	var name = window[hash];
 	//alert(thisScene);
-	window[hash] = NewElement(e,Type,100,0,0,200,200,0,0,0,"",16,null,null,null,null, thisScene,false,0, 0, "visible",0,0,0,0,0,0,null,null,null,null,null,false,null,1,null,null,false,null,null,0,0);
+	window[hash] = NewElement(e,Type,100,0,0,200,200,0,0,0,"",16,null,null,null,null, thisScene,false,0, 0, "visible",0,0,0,0,0,0,null,null,null,null,null,false,null,1,null,null,false,null,null,0,0, null, null,null,null);
 	Elements.push(window[hash]);
 	thisActor=window[hash]
 	//console.log(thisActor.Text)
@@ -945,7 +950,18 @@ function GenerateElement(id){
 			id.Loaded = true;
 		}
 		
-		
+			if(id.OutlineWidth!=undefined){
+      x.style.borderWidth=id.OutlineWidth/10+"em";
+    }
+    if(id.OutlineColor!=undefined){
+      x.style.borderColor=id.OutlineColor;
+    }
+    if(id.OutlineStyle!=undefined){
+      x.style.borderStyle=id.OutlineStyle;
+    }
+    if(id.Corners!=undefined){
+      x.style.borderRadius=id.Corners/10+"em";
+    }
 
 		if(id.TransformOriginX!=undefined){
 		x.style.transformOrigin=""+id.TransformOriginX*StageScale+"px "+id.TransformOriginY*StageScale+"px ";
