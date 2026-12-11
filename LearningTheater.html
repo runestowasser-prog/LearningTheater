@@ -1314,6 +1314,9 @@ ActorProps(thisActor, {
   Y: ${item.GlobalY},
   Width: ${item.Width},
   Height: ${item.Height},
+  OutlineStyle: "solid",
+  OutlineColor:"#ff00ff",
+  OutlineWidth:3,
   
   Style: \`box-sizing: border-box;
 border: 3px solid #ff00ff;
@@ -1328,8 +1331,8 @@ GenerateElement(LT_manipulator);
 Actor('LT_sizeManipulator','div');
 ActorProps(thisActor, {
   Parent: "LT_manipulator",
-  X: ${item.Width},
-  Y: ${item.Height},
+  X: ${item.Width}-10,
+  Y: ${item.Height}-10,
   Width: 20,
   Height: 20,
   Style: \`cursor:pointer;\`,
@@ -1936,7 +1939,7 @@ editor.appendChild(gridWrapper);
 	};
 
   const allProperties = [
-    "ID", "Type", "InputType", "Parent", "Source", "Mask", "ImageMode", "Color", "Shape", "TransformOriginX", "TransformOriginY",
+    "ID", "Type", "InputType", "Parent", "Source", "Mask", "ImageMode", "Color", "OutlineColor", "OutlineWidth", "OutlineStyle", "Corners", "Shape", "TransformOriginX", "TransformOriginY",
     "ShowOrigin", "Controls", "Width", "Height", "X", "Y", "Scale", "Opacity",
     "Angle", "SkewX", "SkewY", "RotateX", "RotateY", "RotateZ", "TranslateZ", "Text", "FontSize",
     "Draggable", "ClickThrough", "Style", "Class",
@@ -1947,6 +1950,7 @@ editor.appendChild(gridWrapper);
   //const shapeOptions = ["Square", "Circle", "Triangle", "Star", "LeftArrow", "RightArrow", "Heart", "Lightning", "Home", "Play", "Pause", "Diamond", "Keyhole", "SpeechBubble"];
   const inputTypeOptions = ["text", "number", "range","checkbox","color","date","file","password","radio","time"];
   const imageModeOptions = ["Stretch","Repeat","Repeat X","Repeat Y","Cover","Contain"];
+  const OutlineStyleOptions = ["solid","dashed","dotted","double","groove","ridge","inset","outset"];
   
   const actorType = item.Type?.toLowerCase() || "default";
   const exclude = propertyExclusions[actorType] || [];
@@ -2250,6 +2254,21 @@ editor.appendChild(gridWrapper);
         if (Mode === value) option.selected = true;
         input.appendChild(option);
       });
+            // Dropdown for OutlineStyle
+    } else if (prop === "OutlineStyle") {
+      input = document.createElement("select");
+      const noneOption = document.createElement("option");
+      noneOption.value = "";
+      noneOption.textContent = "(none)";
+      input.appendChild(noneOption);
+
+      OutlineStyleOptions.forEach(Mode => {
+        const option = document.createElement("option");
+        option.value = Mode;
+        option.textContent = Mode;
+        if (Mode === value) option.selected = true;
+        input.appendChild(option);
+      });
 		
 		
 
@@ -2262,7 +2281,7 @@ editor.appendChild(gridWrapper);
 	  
 
     // Color picker
-    } else if (prop === "Color") {
+    } else if (prop === "Color" || prop === "OutlineColor") {
   input = document.createElement("input");
   input.type = "color";
   input.value = value || "#000000"; // fallback til sort hvis tom
@@ -2336,7 +2355,7 @@ editor.appendChild(gridWrapper);
 
     // Numbers
     } else if (
-      ["Width", "Height", "X", "Y", "TranslateZ","TransformOriginX", "TransformOriginY"
+      ["Width", "Height", "X", "Y", "TranslateZ","TransformOriginX", "TransformOriginY", "OutlineWidth", "Corners"
       ].includes(prop)
     ) {
       input = document.createElement("input");
@@ -2680,8 +2699,8 @@ function generateActorCode(actor) {
     "Parent", "InputType", "Width", "Height", "X", "Y", "Z", "Angle", "RotateX", "RotateY", "RotateZ",
     "ShowOrigin", "TransformOriginX", "TransformOriginY", "Draggable", "ClickThrough", "MouseDown", "MouseUp", "Click", "Style", "Color", 
     "Text", "TextColor", "FontSize", "Opacity", "TranslateX", "TranslateY", 
-    "TranslateZ", "Scale", "SkewX", "SkewY", "Overflow", "BackgroundImage", "Source", "ImageMode", "Mask", "Shape", "Controls",
-    "Class", "VolumeData",
+    "TranslateZ", "Scale", "SkewX", "SkewY", "Overflow", "BackgroundImage", "Source", "ImageMode", "Mask", "Shape", "Controls", "OutlineStyle", "OutlineWidth", "OutlineColor",
+    "Class", "VolumeData", "Corners",
   ];
 
   keysToInclude.forEach(key => {
@@ -8485,6 +8504,9 @@ HEADCode=CodeMirror(elementId("HEAD"), {
 	width:100%;
 	height:100%;
 	}
+  p{margin-block-start: 0;}
+  h1{margin-block-start: 0;}
+  h2{margin-block-start: 0;}
 	</style>`,
   mode: 'htmlmixed',
   lineWrapping:true,
