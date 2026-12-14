@@ -1539,6 +1539,9 @@ z-index:9999999;
 cursor:pointer;\`,
   initX: 0,
   initY: 0,
+  OutlineStyle:"solid",
+  OutlineWidth:3,
+  OutlineColor:"#ff00ff"
 });
 GenerateElement(LT_manipulator);
 /*SetGlobalAngle(LT_manipulator,0)*/
@@ -4203,6 +4206,16 @@ moveDownBtn.onclick = () => {
 };
 conditionWrapper.appendChild(moveDownBtn);
 
+// Duplicate condition knap
+const duplicateConditionBtn = document.createElement("button");
+duplicateConditionBtn.textContent = "📋";
+duplicateConditionBtn.className = "icon-btn";
+duplicateConditionBtn.onclick = () => {
+  const duplicate = structuredClone(trigger.conditions[conditionIndex]);
+  trigger.conditions.splice(conditionIndex + 1, 0, duplicate);
+  renderTriggerEditor(containerId);
+};
+conditionWrapper.appendChild(duplicateConditionBtn);
 
 // Delete condition knap
   const deleteConditionBtn = document.createElement("button");
@@ -4479,6 +4492,16 @@ moveDownBtn.onclick = () => {
 };
 actionWrapper.appendChild(moveDownBtn);
 
+// Duplicate action knap
+const duplicateActionBtn = document.createElement("button");
+duplicateActionBtn.textContent = "📋";
+duplicateActionBtn.className = "icon-btn";
+duplicateActionBtn.onclick = () => {
+  const duplicate = structuredClone(trigger.actions[actionIndex]);
+  trigger.actions.splice(actionIndex + 1, 0, duplicate);
+  renderTriggerEditor(containerId);
+};
+actionWrapper.appendChild(duplicateActionBtn);
 
    // Fjern-knap for action
 const deleteActionBtn = document.createElement("button");
