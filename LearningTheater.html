@@ -562,9 +562,9 @@ summary.appendChild(makeBtn("📝", "Rename", () => {
 
 	
 	
-    // 🧬 Kopiér
+    // 📋 Kopiér
     if (item.__type === "Actor") {
-      summary.appendChild(makeBtn("🧬", "Copy Actor", () => {
+      summary.appendChild(makeBtn("📋", "Copy Actor", () => {
         const newID = prompt("ID for copy of " + item.ID + ":");
         if (!newID) return;
         if (AllActors.some(a => a.ID === newID)) {
@@ -3022,9 +3022,16 @@ function renderArgsInputs(argsDef, argsValues, onChange) {
   argsDef.forEach((arg, index) => {
 
     const row = document.createElement("div");
-    row.style.display = "flex";
+	if (arg.type === "quill") {
+		row.style.display = "block";
+	} else {
+		row.style.display = "flex";
+		row.style.alignItems = "center";
+		row.style.gap = "10px";
+	}
+    /*row.style.display = "flex";
     row.style.alignItems = "center";
-    row.style.gap = "10px";
+    row.style.gap = "10px";*/
     row.style.marginBottom = "6px";
     row.style.width = "100%";
 
@@ -3395,6 +3402,7 @@ function updateDropdown() {
 	  input = document.createElement("div");
 	  input.className = "quillArgInput";
 	  input.style.minHeight = "120px";
+	  input.style.display = "block";
 
 	  setTimeout(() => {
 		const quill = new Quill(input, {
@@ -4593,7 +4601,7 @@ wrapper.appendChild(addActionBtn);
 	
 	// 📄 Duplicate button
 	const duplicateBtn = document.createElement("button");
-	duplicateBtn.textContent = "🧬";
+	duplicateBtn.textContent = "📋";
 	duplicateBtn.title = "Duplicate event";
 	duplicateBtn.className = "icon-btn";
 
@@ -8967,6 +8975,7 @@ details[open] > summary::before {
 .actor-tree .children {
   margin-left: var(--tree-indent);
 }
+.quillArgInput{display:block}
 }
 
 </style>
